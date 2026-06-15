@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Masshantering och egenkontroll</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">M</span>
+          <div>
+            <strong>Masskontroll</strong>
+            <small>Egenkontroll och lager</small>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Huvudvy">
+          <button class="nav-tab active" data-view="dashboard" type="button">Översikt</button>
+          <button class="nav-tab" data-view="transports" type="button">Transporter</button>
+          <button class="nav-tab" data-view="inventory" type="button">Lager</button>
+          <button class="nav-tab" data-view="needs" type="button">Behov</button>
+          <button class="nav-tab" data-view="samples" type="button">Prov</button>
+          <button class="nav-tab" data-view="permits" type="button">Tillstånd</button>
+        </nav>
+
+        <div class="sidebar-panel">
+          <span class="panel-label">Bevakning</span>
+          <strong id="sidebarAlertCount">0 öppna avvikelser</strong>
+          <small>Transportdokument, provstatus och lagringstid.</small>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>Masshantering och egenkontroll</h1>
+            <p>Spårbarhet från enskilt lass till hög, prov och återanvändning.</p>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-button" id="seedButton" type="button">Återställ demo</button>
+            <button class="primary-button" data-open-view="transports" type="button">Ny transport</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Lager totalt</span>
+              <strong id="metricVolume">0 m3</strong>
+            </article>
+            <article class="metric">
+              <span>Aktiva lass</span>
+              <strong id="metricLoads">0</strong>
+            </article>
+            <article class="metric">
+              <span>Prov inväntas</span>
+              <strong id="metricSamples">0</strong>
+            </article>
+            <article class="metric warning">
+              <span>Lagringstid risk</span>
+              <strong id="metricStorageRisk">0</strong>
+            </article>
+            <article class="metric">
+              <span>Behov kvar</span>
+              <strong id="metricNeedGap">0 m3</strong>
+            </article>
+          </div>
+
+          <div class="content-grid two">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Lager per anläggning</h2>
+                <select id="dashboardSiteFilter" aria-label="Filtrera anläggning"></select>
+              </div>
+              <div class="bar-list" id="siteBars"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Åtgärdslista</h2>
+              </div>
+              <div class="alert-list" id="alerts"></div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Senaste händelser</h2>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Datum</th>
+                    <th>Typ</th>
+                    <th>Material</th>
+                    <th>Anläggning</th>
+                    <th>Mängd</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentEvents"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="transports">
+          <div class="content-grid two">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Registrera intransport</h2>
+              </div>
+              <div class="quick-actions" id="transportPresets" aria-label="Snabbval för intransport">
+                <button class="chip-button" data-preset="sopsand" type="button">Sopsand</button>
+                <button class="chip-button" data-preset="schakt" type="button">Schaktmassor</button>
+                <button class="chip-button" data-preset="produkt" type="button">Ren produkt</button>
+              </div>
+              <form id="transportForm" class="form-grid">
+                <label>
+                  Datum
+                  <input name="date" type="date" required>
+                </label>
+                <label>
+                  Anläggning
+                  <select name="siteId" required></select>
+                </label>
+                <label>
+                  Avfallskod
+                  <select name="wasteCode" required></select>
+                </label>
+                <label>
+                  Material
+                  <select name="material" required></select>
+                </label>
+                <label>
+                  Hög eller lagerplats
+                  <input name="pile" placeholder="Ex. Sopsand 2026 A" required>
+                </label>
+                <label>
+                  Mängd m3
+                  <input name="volume" type="number" min="0.1" step="0.1" required>
+                </label>
+                <label>
+                  Ursprung
+                  <input name="origin" placeholder="Gata, projekt eller fastighet" required>
+                </label>
+                <label>
+                  Ursprungstyp
+                  <select name="originType" required>
+                    <option>Väghållning</option>
+                    <option>Fastighet</option>
+                    <option>Projekt</option>
+                    <option>Övrigt</option>
+                  </select>
+                </label>
+                <label>
+                  Ansvarig
+                  <input name="responsible" placeholder="Namn eller funktion" required>
+                </label>
+                <label>
+                  Transportör
+                  <input name="carrier" placeholder="Företag eller egen regi" required>
+                </label>
+                <label>
+                  Transportdokument
+                  <input name="documentId" placeholder="Skapas automatiskt om tomt">
+                </label>
+                <label>
+                  Klassning vid incheckning
+                  <select name="classificationAssumption" required>
+                    <option>Inväntar provtagning</option>
+                    <option>Känd klassning</option>
+                    <option>Misstänkt förorening</option>
+                    <option>Ren produkt</option>
+                  </select>
+                </label>
+                <label class="wide check-row">
+                  <input name="needsSampling" type="checkbox">
+                  Enskilt lass ska provtas eller ingå i kompositprov
+                </label>
+                <label class="wide">
+                  Anteckning
+                  <textarea name="note" rows="3" placeholder="Ex. misstänkt förorening, lukt, avvikande färg"></textarea>
+                </label>
+                <button class="primary-button wide" type="submit">Spara intransport</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Transportjournal</h2>
+                <select id="transportSiteFilter" aria-label="Filtrera transporter"></select>
+              </div>
+              <div class="list" id="transportList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="inventory">
+          <div class="content-grid two">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Administrera ut</h2>
+              </div>
+              <form id="withdrawForm" class="form-grid">
+                <label>
+                  Datum
+                  <input name="date" type="date" required>
+                </label>
+                <label>
+                  Lagerpost
+                  <select name="stockKey" required></select>
+                </label>
+                <label>
+                  Mängd m3
+                  <input name="volume" type="number" min="0.1" step="0.1" required>
+                </label>
+                <label>
+                  Användning
+                  <input name="use" placeholder="Ex. återfyllnad, halkbekämpning" required>
+                </label>
+                <label class="wide">
+                  Mottagare eller projekt
+                  <input name="recipient" placeholder="Projekt, plats eller entreprenör" required>
+                </label>
+                <button class="primary-button wide" type="submit">Spara uttag</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Aktuellt lager</h2>
+                <select id="inventorySiteFilter" aria-label="Filtrera lager"></select>
+              </div>
+              <div class="stock-list" id="stockList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="needs">
+          <div class="content-grid two">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Registrera behov</h2>
+              </div>
+              <form id="needForm" class="form-grid">
+                <label>
+                  Projekt eller plats
+                  <input name="project" placeholder="Ex. Bullervall Storängen" required>
+                </label>
+                <label>
+                  Senast
+                  <input name="deadline" type="date" required>
+                </label>
+                <label>
+                  Material
+                  <select name="material" required></select>
+                </label>
+                <label>
+                  Minsta klassning
+                  <select name="requiredClass" required>
+                    <option>Mindre än ringa risk</option>
+                    <option>KM</option>
+                    <option>MKM</option>
+                    <option>Känd klassning</option>
+                    <option>Ren produkt</option>
+                  </select>
+                </label>
+                <label>
+                  Behov m3
+                  <input name="volume" type="number" min="0.1" step="0.1" required>
+                </label>
+                <label>
+                  Status
+                  <select name="status" required>
+                    <option>Planerat</option>
+                    <option>Reserverat</option>
+                    <option>Pågående</option>
+                    <option>Klart</option>
+                  </select>
+                </label>
+                <label class="wide">
+                  Användningskrav
+                  <textarea name="requirement" rows="3" placeholder="Ex. bullervall, fyllnad ovan grundvatten, kräver kompositprov"></textarea>
+                </label>
+                <button class="primary-button wide" type="submit">Spara behov</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Massbalans</h2>
+              </div>
+              <div class="need-list" id="needList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="samples">
+          <div class="content-grid two">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Koppla prov</h2>
+              </div>
+              <form id="sampleForm" class="form-grid">
+                <label>
+                  Provdatum
+                  <input name="date" type="date" required>
+                </label>
+                <label>
+                  Lagerpost eller lass
+                  <select name="targetKey" required></select>
+                </label>
+                <label>
+                  Provtyp
+                  <select name="type" required>
+                    <option>Enskilt lass</option>
+                    <option>Kompositprov</option>
+                    <option>Kontrollprov</option>
+                  </select>
+                </label>
+                <label>
+                  Klassning
+                  <select name="classification" required>
+                    <option>Inväntar analys</option>
+                    <option>KM</option>
+                    <option>MKM</option>
+                    <option>Mindre än ringa risk</option>
+                    <option>Förorenade massor</option>
+                    <option>Farligt avfall</option>
+                  </select>
+                </label>
+                <label>
+                  Analysrapport
+                  <input name="reportId" placeholder="Rapportnummer eller länk">
+                </label>
+                <label>
+                  Rekommenderad användning
+                  <input name="approvedUse" placeholder="Ex. återanvändning inom vägområde">
+                </label>
+                <label class="wide">
+                  Kommentar
+                  <textarea name="note" rows="3"></textarea>
+                </label>
+                <button class="primary-button wide" type="submit">Spara prov</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Provjournal</h2>
+              </div>
+              <div class="list" id="sampleList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="permits">
+          <div class="content-grid two">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Anläggningar och tillåtna koder</h2>
+              </div>
+              <div class="permit-list" id="permitList"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Materialkatalog</h2>
+              </div>
+              <div class="catalog-list" id="catalogList"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="emptyTemplate">
+      <div class="empty-state">Inga poster att visa.</div>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "masshantering-egenkontroll",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "vercel dev",
+    "build": "echo Static site ready"
+  }
+}
