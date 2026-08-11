@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lagringskarta demo</title>
+    <style>
+      :root {
+        --bg: #eef1ed;
+        --surface: #ffffff;
+        --surface-2: #f7f8f6;
+        --ink: #182421;
+        --muted: #61716b;
+        --line: #d6ddd6;
+        --accent: #1f765f;
+        --accent-soft: #dff0e9;
+        --warn: #b66a17;
+        --warn-soft: #fff3df;
+        --danger: #b83f3b;
+        --danger-soft: #fde7e5;
+        --planned: #2f77bd;
+        --existing: #5f6f68;
+        --blocked: #323a38;
+        --grid: #d9e0d9;
+        --shadow: 0 18px 45px rgba(24, 36, 33, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 0;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+
+      aside {
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+        display: grid;
+        gap: 18px;
+        align-content: start;
+        padding: 20px;
+      }
+
+      main {
+        display: grid;
+        gap: 16px;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+        padding: 20px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 1.7rem;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        font-size: 1rem;
+      }
+
+      .intro {
+        color: var(--muted);
+        line-height: 1.4;
+        margin-top: 8px;
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .control-panel {
+        box-shadow: none;
+        display: grid;
+        gap: 14px;
+        padding: 16px;
+      }
+
+      .form-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        color: var(--muted);
+        display: grid;
+        font-size: 0.86rem;
+        font-weight: 700;
+        gap: 6px;
+      }
+
+      input,
+      select {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--ink);
+        min-height: 40px;
+        padding: 0 10px;
+      }
+
+      .two {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .primary,
+      .ghost {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 800;
+        min-height: 40px;
+        padding: 0 12px;
+      }
+
+      .primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .ghost {
+        background: var(--surface-2);
+        color: var(--ink);
+      }
+
+      .metrics {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .metric {
+        padding: 14px;
+      }
+
+      .metric span {
+        color: var(--muted);
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 1.25rem;
+        margin-top: 4px;
+      }
+
+      .map-card {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-height: 0;
+      }
+
+      .toolbar {
+        align-items: center;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .legend span {
+        align-items: center;
+        color: var(--muted);
+        display: inline-flex;
+        font-size: 0.82rem;
+        gap: 6px;
+      }
+
+      .swatch {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        height: 14px;
+        width: 14px;
+      }
+
+      .map-wrap {
+        overflow: auto;
+        padding: 16px;
+      }
+
+      .grid {
+        --cols: 24;
+        --rows: 16;
+        background: #fafdff;
+        border: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: repeat(var(--cols), 32px);
+        grid-template-rows: repeat(var(--rows), 32px);
+        position: relative;
+        width: max-content;
+      }
+
+      .cell {
+        align-items: center;
+        border-bottom: 1px solid var(--grid);
+        border-right: 1px solid var(--grid);
+        color: transparent;
+        cursor: crosshair;
+        display: grid;
+        font-size: 0.7rem;
+        justify-items: center;
+        position: relative;
+      }
+
+      .cell:hover {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+      }
+
+      .cell.available {
+        background: #fafdff;
+      }
+
+      .cell.blocked {
+        background: repeating-linear-gradient(135deg, #333b39 0 6px, #4b5552 6px 12px);
+      }
+
+      .cell.existing {
+        background: #c7d0cc;
+      }
+
+      .cell.planned {
+        background: #b9d8f2;
+      }
+
+      .cell.selected {
+        background: #83b6e3;
+      }
+
+      .cell.conflict {
+        background: #f3b3ae;
+      }
+
+      .cell.soft-warning {
+        box-shadow: inset 0 0 0 3px var(--warn);
+      }
+
+      .pile-label {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        display: flex;
+        font-size: 0.72rem;
+        font-weight: 800;
+        gap: 4px;
+        left: 4px;
+        max-width: 150px;
+        padding: 2px 5px;
+        pointer-events: none;
+        position: absolute;
+        top: 4px;
+        z-index: 4;
+      }
+
+      .list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .pile-card {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .pile-card header {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .status {
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 4px 8px;
+      }
+
+      .ok {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .warn {
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+
+      .danger {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .meta {
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+
+      .note {
+        background: #fff8e9;
+        border: 1px solid #f1d9a9;
+        border-radius: 8px;
+        color: #6f4d14;
+        font-size: 0.88rem;
+        line-height: 1.4;
+        padding: 12px;
+      }
+
+      @media (max-width: 980px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+
+        aside {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <div>
+          <h1>Lagringskarta</h1>
+          <p class="intro">Fristående skiss för planering av högar. Klicka på rutnätet för att placera den planerade inleveransen.</p>
+        </div>
+
+        <section class="panel control-panel">
+          <h2>Planerad inleverans</h2>
+          <form class="form-grid" id="pileForm">
+            <label>Namn på hög<input name="name" value="Sopsand 2027"></label>
+            <label>Material
+              <select name="material">
+                <option value="sopsand">Sopsand</option>
+                <option value="jord">Jord</option>
+                <option value="lera">Lera</option>
+                <option value="asfalt">Asfalt</option>
+                <option value="bergkross">Bergkross</option>
+              </select>
+            </label>
+            <div class="two">
+              <label>Mängd<input name="quantity" type="number" min="1" step="1" value="220"></label>
+              <label>Enhet
+                <select name="unit">
+                  <option value="ton">ton</option>
+                  <option value="m3">m³</option>
+                </select>
+              </label>
+            </div>
+            <div class="two">
+              <label>Densitet ton/m³<input name="density" type="number" min="0.5" step="0.05" value="1.55"></label>
+              <label>Maxhöjd m<input name="height" type="number" min="0.5" step="0.1" value="3.2"></label>
+            </div>
+            <div class="two">
+              <label>Släntvinkel °<input name="angle" type="number" min="20" max="60" step="1" value="34"></label>
+              <label>Rutstorlek m<input name="cellSize" type="number" min="2" step="1" value="5"></label>
+            </div>
+            <div class="actions">
+              <button class="primary" type="button" id="autoPlace">Föreslå plats</button>
+              <button class="ghost" type="button" id="reserve">Reservera yta</button>
+              <button class="ghost" type="button" id="reset">Återställ</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="note">
+          Beräkningen är medvetet förenklad: volym räknas om till en elliptisk hög med given höjd och släntvinkel. För demo är poängen att få en mjuk varning om rutåtgång och överplanering, inte exakt geoteknik.
+        </section>
+
+        <section class="panel control-panel">
+          <h2>Högar</h2>
+          <div class="list" id="pileList"></div>
+        </section>
+      </aside>
+
+      <main>
+        <section class="metrics">
+          <article class="panel metric"><span>Beräknad volym</span><strong id="metricVolume">0 m³</strong></article>
+          <article class="panel metric"><span>Basarea</span><strong id="metricArea">0 m²</strong></article>
+          <article class="panel metric"><span>Rutåtgång</span><strong id="metricCells">0 rutor</strong></article>
+          <article class="panel metric"><span>Kapacitet</span><strong id="metricStatus">OK</strong></article>
+        </section>
+
+        <section class="panel map-card">
+          <div class="toolbar">
+            <h2>Nya Cirkus, lageryta A</h2>
+            <div class="legend">
+              <span><i class="swatch" style="background:#fafdff"></i>Ledig</span>
+              <span><i class="swatch" style="background:#c7d0cc"></i>Befintlig</span>
+              <span><i class="swatch" style="background:#83b6e3"></i>Planerad</span>
+              <span><i class="swatch" style="background:#f3b3ae"></i>Konflikt</span>
+              <span><i class="swatch" style="background:#333b39"></i>Spärrad</span>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <div class="grid" id="grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const cols = 24;
+      const rows = 16;
+      const materials = {
+        sopsand: { density: 1.55, angle: 34 },
+        jord: { density: 1.65, angle: 32 },
+        lera: { density: 1.8, angle: 28 },
+        asfalt: { density: 1.9, angle: 38 },
+        bergkross: { density: 1.7, angle: 40 }
+      };
+
+      const existing = [
+        { id: "E1", name: "Jord KM", x: 3, y: 3, w: 5, h: 4, type: "existing", quantity: 180, unit: "ton" },
+        { id: "E2", name: "Asfalt", x: 15, y: 2, w: 4, h: 3, type: "existing", quantity: 90, unit: "ton" },
+        { id: "B1", name: "Körväg", x: 10, y: 0, w: 2, h: 16, type: "blocked" },
+        { id: "B2", name: "Dagvatten", x: 0, y: 12, w: 8, h: 2, type: "blocked" }
+      ];
+
+      let reservations = [];
+      let selected = { x: 12, y: 7 };
+
+      const grid = document.querySelector("#grid");
+      const form = document.querySelector("#pileForm");
+
+      function format(value, decimals = 0) {
+        return new Intl.NumberFormat("sv-SE", { maximumFractionDigits: decimals }).format(value);
+      }
+
+      function rectCells(rect) {
+        const cells = [];
+        for (let y = rect.y; y < rect.y + rect.h; y++) {
+          for (let x = rect.x; x < rect.x + rect.w; x++) cells.push(`${x},${y}`);
+        }
+        return cells;
+      }
+
+      function footprint() {
+        const data = Object.fromEntries(new FormData(form).entries());
+        const cellSize = Number(data.cellSize);
+        const density = Number(data.density);
+        const quantity = Number(data.quantity);
+        const height = Number(data.height);
+        const angle = Number(data.angle) * Math.PI / 180;
+        const volume = data.unit === "ton" ? quantity / density : quantity;
+        const slopeRun = height / Math.tan(angle);
+        const formFactor = 0.46;
+        const area = Math.max(volume / Math.max(height * formFactor, 0.1), Math.PI * slopeRun * slopeRun);
+        const ellipseRatio = 1.35;
+        const widthM = Math.sqrt(area / ellipseRatio);
+        const lengthM = widthM * ellipseRatio;
+        const w = Math.max(1, Math.ceil(lengthM / cellSize));
+        const h = Math.max(1, Math.ceil(widthM / cellSize));
+        return { ...data, cellSize, density, quantity, height, angle, volume, area, w, h };
+      }
+
+      function activeRect() {
+        const fp = footprint();
+        return {
+          id: "P",
+          name: fp.name || "Planerad hög",
+          x: Math.min(Math.max(selected.x, 0), cols - fp.w),
+          y: Math.min(Math.max(selected.y, 0), rows - fp.h),
+          w: fp.w,
+          h: fp.h,
+          type: "planned"
+        };
+      }
+
+      function occupiedCells(includeReservations = true) {
+        const map = new Map();
+        [...existing, ...(includeReservations ? reservations : [])].forEach((rect) => {
+          rectCells(rect).forEach((key) => map.set(key, rect));
+        });
+        return map;
+      }
+
+      function statusFor(rect) {
+        const occupied = occupiedCells();
+        const cells = rectCells(rect);
+        const outside = cells.some((key) => {
+          const [x, y] = key.split(",").map(Number);
+          return x < 0 || y < 0 || x >= cols || y >= rows;
+        });
+        const conflicts = cells.filter((key) => occupied.has(key)).length;
+        const available = cols * rows - occupied.size;
+        if (outside || conflicts) return { label: "Konflikt", className: "danger", conflicts };
+        if (cells.length > available * 0.8) return { label: "Nära gräns", className: "warn", conflicts };
+        return { label: "Ryms", className: "ok", conflicts };
+      }
+
+      function cellClass(x, y, planned) {
+        const key = `${x},${y}`;
+        const occupied = occupiedCells();
+        const plannedCells = new Set(rectCells(planned));
+        if (plannedCells.has(key) && occupied.has(key)) return "cell conflict";
+        if (plannedCells.has(key)) return "cell selected";
+        const item = occupied.get(key);
+        if (item?.type === "blocked") return "cell blocked";
+        if (item?.type === "planned") return "cell planned";
+        if (item) return "cell existing";
+        return "cell available";
+      }
+
+      function renderGrid() {
+        const planned = activeRect();
+        grid.style.setProperty("--cols", cols);
+        grid.style.setProperty("--rows", rows);
+        grid.replaceChildren();
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = cellClass(x, y, planned);
+            cell.title = `Ruta ${x + 1}, ${y + 1}`;
+            cell.addEventListener("click", () => {
+              selected = { x, y };
+              render();
+            });
+            grid.append(cell);
+          }
+        }
+        [...existing, ...reservations, planned].forEach((rect) => {
+          const label = document.createElement("div");
+          label.className = "pile-label";
+          label.textContent = rect.name;
+          label.style.left = `${rect.x * 32 + 4}px`;
+          label.style.top = `${rect.y * 32 + 4}px`;
+          grid.append(label);
+        });
+      }
+
+      function renderMetrics() {
+        const fp = footprint();
+        const status = statusFor(activeRect());
+        document.querySelector("#metricVolume").textContent = `${format(fp.volume, 1)} m³`;
+        document.querySelector("#metricArea").textContent = `${format(fp.area, 0)} m²`;
+        document.querySelector("#metricCells").textContent = `${fp.w * fp.h} rutor`;
+        document.querySelector("#metricStatus").textContent = status.label;
+        document.querySelector("#metricStatus").className = status.className;
+      }
+
+      function renderList() {
+        const fp = footprint();
+        const planned = activeRect();
+        const status = statusFor(planned);
+        const items = [...existing.filter((item) => item.type !== "blocked"), ...reservations, { ...planned, quantity: fp.quantity, unit: fp.unit, status }];
+        const list = document.querySelector("#pileList");
+        list.replaceChildren(...items.map((item) => {
+          const card = document.createElement("article");
+          card.className = "pile-card";
+          const itemStatus = item.status ?? { label: item.type === "planned" ? "Reserverad" : "Befintlig", className: item.type === "planned" ? "warn" : "ok" };
+          card.innerHTML = `<header><strong>${item.name}</strong><span class="status ${itemStatus.className}">${itemStatus.label}</span></header>
+            <div class="meta"><span>${item.w * item.h} rutor</span><span>${item.quantity ? `${format(item.quantity)} ${item.unit}` : "yta"}</span><span>x${item.x + 1}, y${item.y + 1}</span></div>`;
+          return card;
+        }));
+      }
+
+      function render() {
+        renderGrid();
+        renderMetrics();
+        renderList();
+      }
+
+      function findFreeSpot() {
+        const fp = footprint();
+        for (let y = 0; y <= rows - fp.h; y++) {
+          for (let x = 0; x <= cols - fp.w; x++) {
+            const rect = { x, y, w: fp.w, h: fp.h };
+            if (statusFor(rect).conflicts === 0) return { x, y };
+          }
+        }
+        return selected;
+      }
+
+      document.querySelector("#autoPlace").addEventListener("click", () => {
+        selected = findFreeSpot();
+        render();
+      });
+
+      document.querySelector("#reserve").addEventListener("click", () => {
+        const fp = footprint();
+        const rect = activeRect();
+        const status = statusFor(rect);
+        reservations.push({
+          ...rect,
+          id: `R${Date.now()}`,
+          name: fp.name || "Planerad hög",
+          quantity: fp.quantity,
+          unit: fp.unit,
+          status: status.className === "danger" ? { label: "Sparad med konflikt", className: "danger" } : { label: "Reserverad", className: "warn" }
+        });
+        selected = findFreeSpot();
+        render();
+      });
+
+      document.querySelector("#reset").addEventListener("click", () => {
+        reservations = [];
+        selected = { x: 12, y: 7 };
+        render();
+      });
+
+      form.addEventListener("input", (event) => {
+        if (event.target.name === "material") {
+          const defaults = materials[event.target.value];
+          form.elements.density.value = defaults.density;
+          form.elements.angle.value = defaults.angle;
+        }
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

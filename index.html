@@ -3,386 +3,580 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Masshantering och egenkontroll</title>
+    <title>MassVis</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <div class="login-screen" id="loginScreen">
+      <section class="login-card">
+        <img class="brand-logo login-logo" src="assets/massvis-logo.png" alt="MassVis">
+        <div>
+          <h1>Logga in i MassVis</h1>
+          <p>Logga in med e-post och lösenord. Roller hämtas från behörighetsprofilen.</p>
+        </div>
+        <form id="loginForm" class="mobile-form">
+          <label>E-post<input name="email" type="email" autocomplete="email" required></label>
+          <label>Lösenord<input name="password" type="password" autocomplete="current-password" required minlength="5"></label>
+          <p class="login-status" id="loginStatus"></p>
+          <button class="primary-button field-submit" type="submit">Logga in</button>
+        </form>
+      </section>
+    </div>
+
     <div class="app-shell">
       <aside class="sidebar">
         <div class="brand">
-          <span class="brand-mark">M</span>
-          <div>
-            <strong>Masskontroll</strong>
-            <small>Egenkontroll och lager</small>
-          </div>
+          <img class="brand-logo sidebar-logo" src="assets/massvis-logo.png" alt="MassVis">
         </div>
-
         <nav class="nav-tabs" aria-label="Huvudvy">
-          <button class="nav-tab active" data-view="dashboard" type="button">Översikt</button>
-          <button class="nav-tab" data-view="transports" type="button">Transporter</button>
-          <button class="nav-tab" data-view="inventory" type="button">Lager</button>
-          <button class="nav-tab" data-view="needs" type="button">Behov</button>
-          <button class="nav-tab" data-view="samples" type="button">Prov</button>
-          <button class="nav-tab" data-view="permits" type="button">Tillstånd</button>
+          <div class="nav-section">
+            <span class="nav-heading">Översikt</span>
+            <button class="nav-tab active" data-view="dashboard" type="button">Dashboard</button>
+            <button class="nav-tab" data-view="event-log" type="button">Händelselogg</button>
+          </div>
+          <div class="nav-section">
+            <span class="nav-heading">Planering</span>
+            <button class="nav-tab" data-view="delivery-plans" type="button">Inleveransplaner</button>
+            <button class="nav-tab" data-view="needs-list" type="button">Behov</button>
+            <button class="nav-tab" data-view="need-create" type="button">Skapa behov</button>
+          </div>
+          <div class="nav-section">
+            <span class="nav-heading">Mottagning</span>
+            <button class="nav-tab" data-view="field-planned" type="button">Fält: planerad</button>
+            <button class="nav-tab" data-view="field-new" type="button">Fält: ny inleverans</button>
+            <button class="nav-tab" data-view="receipt-create" type="button">Registrera mottagning</button>
+          </div>
+          <div class="nav-section">
+            <span class="nav-heading">Kontroll</span>
+            <button class="nav-tab" data-view="sample-register" type="button">Registrera prov</button>
+            <button class="nav-tab" data-view="sample-requirement" type="button">Kompletterande provkrav</button>
+          </div>
+          <div class="nav-section">
+            <span class="nav-heading">Lager</span>
+            <button class="nav-tab" data-view="stock-list" type="button">Lageröversikt</button>
+            <button class="nav-tab" data-view="pile-merge" type="button">Slå samman högar</button>
+            <button class="nav-tab" data-view="withdraw-create" type="button">Registrera uttag</button>
+            <button class="nav-tab" data-view="field-withdraw" type="button">Fält: uttag</button>
+            <button class="nav-tab" data-view="treatment-create" type="button">Behandla till produkt</button>
+          </div>
+          <div class="nav-section">
+            <span class="nav-heading">Rapportering</span>
+            <button class="nav-tab" data-view="reports" type="button">Inleveransrapport</button>
+          </div>
+          <div class="nav-section">
+            <span class="nav-heading">Inställningar</span>
+            <button class="nav-tab" data-view="permits" type="button">Anläggningar och årstak</button>
+            <button class="nav-tab" data-view="catalog" type="button">Materialkatalog</button>
+            <button class="nav-tab" data-view="users-admin" type="button">Användare</button>
+          </div>
         </nav>
-
         <div class="sidebar-panel">
           <span class="panel-label">Bevakning</span>
-          <strong id="sidebarAlertCount">0 öppna avvikelser</strong>
-          <small>Transportdokument, provstatus och lagringstid.</small>
+          <strong id="sidebarAlertCount">0 öppna poster</strong>
+          <small>Attest, prov, årstak och lagringstid.</small>
+        </div>
+        <div class="sidebar-user">
+          <strong id="currentUserName"></strong>
+          <small id="currentUserRole"></small>
+          <button class="nav-tab logout-nav" data-logout type="button">Logga ut</button>
         </div>
       </aside>
 
       <main class="main">
         <header class="topbar">
-          <div>
-            <h1>Masshantering och egenkontroll</h1>
-            <p>Spårbarhet från enskilt lass till hög, prov och återanvändning.</p>
-          </div>
           <div class="topbar-actions">
-            <button class="ghost-button" id="seedButton" type="button">Återställ demo</button>
-            <button class="primary-button" data-open-view="transports" type="button">Ny transport</button>
+            <button class="ghost-button" id="seedButton" type="button">Nollställ data</button>
+            <button class="ghost-button" data-open-view="field-new" type="button">Öppna fältformulär</button>
+            <button class="primary-button" data-open-view="receipt-create" type="button">Ny mottagning</button>
+            <button class="ghost-button logout-button" data-logout type="button">Logga ut</button>
           </div>
         </header>
 
         <section class="view active" id="dashboard">
           <div class="metric-grid">
-            <article class="metric">
-              <span>Lager totalt</span>
-              <strong id="metricVolume">0 m3</strong>
-            </article>
-            <article class="metric">
-              <span>Aktiva lass</span>
-              <strong id="metricLoads">0</strong>
-            </article>
-            <article class="metric">
-              <span>Prov inväntas</span>
-              <strong id="metricSamples">0</strong>
-            </article>
-            <article class="metric warning">
-              <span>Lagringstid risk</span>
-              <strong id="metricStorageRisk">0</strong>
-            </article>
-            <article class="metric">
-              <span>Behov kvar</span>
-              <strong id="metricNeedGap">0 m3</strong>
-            </article>
+            <article class="metric"><span>Lager</span><strong id="metricStock">0 ton</strong></article>
+            <article class="metric"><span>Mottagningar</span><strong id="metricReceipts">0</strong></article>
+            <article class="metric"><span>Inväntar attest</span><strong id="metricAttest">0</strong></article>
+            <article class="metric warning"><span>Åtgärdslista</span><strong id="metricAlerts">0</strong></article>
+            <article class="metric"><span>Öppna behov</span><strong id="metricNeeds">0</strong></article>
           </div>
-
-          <div class="content-grid two">
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Lager per anläggning</h2>
-                <select id="dashboardSiteFilter" aria-label="Filtrera anläggning"></select>
-              </div>
-              <div class="bar-list" id="siteBars"></div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Åtgärdslista</h2>
-              </div>
-              <div class="alert-list" id="alerts"></div>
-            </section>
-          </div>
-
           <section class="panel">
-            <div class="panel-heading">
-              <h2>Senaste händelser</h2>
+            <div class="panel-heading"><h2>Lager per anläggning</h2><select id="dashboardSiteFilter"></select></div>
+            <div class="bar-list" id="siteBars"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><h2>Särskild åtgärdslista</h2></div>
+            <div class="alert-list" id="alerts"></div>
+          </section>
+        </section>
+
+        <section class="view" id="event-log">
+          <section class="panel">
+            <div class="panel-heading"><h2>Systemhändelser</h2></div>
+            <div class="event-filters">
+              <label>Från<input id="eventDateFrom" type="date"></label>
+              <label>Till<input id="eventDateTo" type="date"></label>
+              <label>Typ<select id="eventTypeFilter"><option value="all">Alla händelser</option></select></label>
+              <label>Anläggning<select id="eventSiteFilter"></select></label>
+              <label>Status<select id="eventStatusFilter"><option value="all">Alla statusar</option></select></label>
+              <label>Sök<input id="eventSearch" type="search" placeholder="ID, material, användare..."></label>
+              <label>Sortera<select id="eventSort"><option value="date-desc">Nyast först</option><option value="date-asc">Äldst först</option><option value="type-asc">Typ A-Ö</option><option value="site-asc">Anläggning A-Ö</option></select></label>
+              <button class="ghost-button" id="clearEventFilters" type="button">Rensa filter</button>
             </div>
+            <div class="event-count" id="eventCount"></div>
             <div class="table-wrap">
               <table>
-                <thead>
-                  <tr>
-                    <th>Datum</th>
-                    <th>Typ</th>
-                    <th>Material</th>
-                    <th>Anläggning</th>
-                    <th>Mängd</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
+                <thead><tr><th>Datum/tid</th><th>Typ</th><th>Händelse</th><th>Material/objekt</th><th>Anläggning</th><th>Mängd</th><th>Status</th><th>Åtgärd</th></tr></thead>
                 <tbody id="recentEvents"></tbody>
               </table>
             </div>
           </section>
         </section>
 
-        <section class="view" id="transports">
-          <div class="content-grid two">
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Registrera intransport</h2>
-              </div>
-              <div class="quick-actions" id="transportPresets" aria-label="Snabbval för intransport">
-                <button class="chip-button" data-preset="sopsand" type="button">Sopsand</button>
-                <button class="chip-button" data-preset="schakt" type="button">Schaktmassor</button>
-                <button class="chip-button" data-preset="produkt" type="button">Ren produkt</button>
-              </div>
-              <form id="transportForm" class="form-grid">
-                <label>
-                  Datum
-                  <input name="date" type="date" required>
-                </label>
-                <label>
-                  Anläggning
-                  <select name="siteId" required></select>
-                </label>
-                <label>
-                  Avfallskod
-                  <select name="wasteCode" required></select>
-                </label>
-                <label>
-                  Material
-                  <select name="material" required></select>
-                </label>
-                <label>
-                  Hög eller lagerplats
-                  <input name="pile" placeholder="Ex. Sopsand 2026 A" required>
-                </label>
-                <label>
-                  Mängd m3
-                  <input name="volume" type="number" min="0.1" step="0.1" required>
-                </label>
-                <label>
-                  Ursprung
-                  <input name="origin" placeholder="Gata, projekt eller fastighet" required>
-                </label>
-                <label>
-                  Ursprungstyp
-                  <select name="originType" required>
-                    <option>Väghållning</option>
-                    <option>Fastighet</option>
-                    <option>Projekt</option>
-                    <option>Övrigt</option>
-                  </select>
-                </label>
-                <label>
-                  Ansvarig
-                  <input name="responsible" placeholder="Namn eller funktion" required>
-                </label>
-                <label>
-                  Transportör
-                  <input name="carrier" placeholder="Företag eller egen regi" required>
-                </label>
-                <label>
-                  Transportdokument
-                  <input name="documentId" placeholder="Skapas automatiskt om tomt">
-                </label>
-                <label>
-                  Klassning vid incheckning
-                  <select name="classificationAssumption" required>
-                    <option>Inväntar provtagning</option>
-                    <option>Känd klassning</option>
-                    <option>Misstänkt förorening</option>
-                    <option>Ren produkt</option>
-                  </select>
-                </label>
-                <label class="wide check-row">
-                  <input name="needsSampling" type="checkbox">
-                  Enskilt lass ska provtas eller ingå i kompositprov
-                </label>
-                <label class="wide">
-                  Anteckning
-                  <textarea name="note" rows="3" placeholder="Ex. misstänkt förorening, lukt, avvikande färg"></textarea>
-                </label>
-                <button class="primary-button wide" type="submit">Spara intransport</button>
-              </form>
-            </section>
-
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Transportjournal</h2>
-                <select id="transportSiteFilter" aria-label="Filtrera transporter"></select>
-              </div>
-              <div class="list" id="transportList"></div>
-            </section>
-          </div>
+        <section class="view" id="delivery-plans">
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Inleveransplaner</h2>
+              <button class="primary-button" data-open-view="delivery-plan-create" type="button">Skapa inleveransplan</button>
+            </div>
+            <div class="list plan-list" id="planList"></div>
+          </section>
         </section>
 
-        <section class="view" id="inventory">
-          <div class="content-grid two">
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Administrera ut</h2>
-              </div>
-              <form id="withdrawForm" class="form-grid">
-                <label>
-                  Datum
-                  <input name="date" type="date" required>
-                </label>
-                <label>
-                  Lagerpost
-                  <select name="stockKey" required></select>
-                </label>
-                <label>
-                  Mängd m3
-                  <input name="volume" type="number" min="0.1" step="0.1" required>
-                </label>
-                <label>
-                  Användning
-                  <input name="use" placeholder="Ex. återfyllnad, halkbekämpning" required>
-                </label>
-                <label class="wide">
-                  Mottagare eller projekt
-                  <input name="recipient" placeholder="Projekt, plats eller entreprenör" required>
-                </label>
-                <button class="primary-button wide" type="submit">Spara uttag</button>
-              </form>
-            </section>
-
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Aktuellt lager</h2>
-                <select id="inventorySiteFilter" aria-label="Filtrera lager"></select>
-              </div>
-              <div class="stock-list" id="stockList"></div>
-            </section>
-          </div>
+        <section class="view" id="delivery-plan-create">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Skapa inleveransplan</h2></div>
+            <form id="planForm" class="form-grid">
+              <label>Anläggning<select name="siteId" required></select></label>
+              <label>Status
+                <select name="legalStatus" required>
+                  <option value="waste">Avfall</option>
+                  <option value="byproduct">Biprodukt</option>
+                  <option value="product">Inköpt produkt</option>
+                </select>
+              </label>
+              <label class="plan-waste-field">Avfallskod<select name="wasteCode"></select></label>
+              <label>Material<select name="material" required></select></label>
+              <label>Hög eller lagerplats<input name="pile" list="pileOptions" placeholder="Välj befintlig eller skriv ny hög" required></label>
+              <label class="plan-sampling-field">Riktvärde
+                <select name="samplingLevel">
+                  <option value="">Välj provtagningskrav</option>
+                  <option>MRR</option><option>KM</option><option>MKM</option>
+                  <option value="representative">Tidigare representativt prov</option>
+                  <option value="none">Provtagning ej nödvändig</option>
+                </select>
+              </label>
+              <label class="plan-sampling-field">Annat kompletterande provkrav<input name="samplingOther" placeholder="Ex. PFAS eller PAH"></label>
+              <label class="plan-sampling-field">Finns färdigt provresultat?
+                <select name="samplingTiming">
+                  <option value="before">Ja, provresultatet bifogas nu</option>
+                  <option value="after">Nej, massorna får läggas upp i väntan på provtagning</option>
+                </select>
+              </label>
+              <label class="plan-sampling-field">Provresultat eller underlag<input name="samplingResultFile" type="file"></label>
+              <label class="plan-sampling-field">Godkänd användning<input name="samplingApprovedUse" placeholder="Ex. fyllnad, bullervall eller återvinning"></label>
+              <label class="plan-sampling-field no-sampling-reason">Motivering om provtagning ej är nödvändig<textarea name="samplingReason" rows="2"></textarea></label>
+              <label class="plan-waste-field">Lagringsändamål
+                <select name="storagePurpose">
+                  <option value="reuse">Återanvändning/återvinning</option>
+                  <option value="disposal">Deponi</option>
+                  <option value="product">Ska upphöra att vara avfall</option>
+                </select>
+              </label>
+              <label>Ursprungsplats<input name="origin" required></label>
+              <label>Ansvarig hos avsändaren<input name="responsible" list="responsibleOptions" required></label>
+              <label>Transportör<input name="carrier" list="carrierOptions" required></label>
+              <label class="plan-need-field">Öppet behov<select name="needId"><option value="">Inget kopplat behov</option></select></label>
+              <label class="wide plan-byproduct-field">Biproduktbedömning<textarea name="holderAssessment" rows="3" placeholder="Beskriv de fyra villkoren och avfallsinnehavarens avsikt"></textarea></label>
+              <label>Behörig attestant<select name="attestant" required></select></label>
+              <label class="wide">Planeringsanteckning<textarea name="note" rows="2"></textarea></label>
+              <button class="primary-button wide" type="submit">Skapa och attestera leveransplan</button>
+            </form>
+          </section>
         </section>
 
-        <section class="view" id="needs">
-          <div class="content-grid two">
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Registrera behov</h2>
+        <section class="view" id="field-planned">
+          <section class="panel mobile-form-card">
+            <div class="field-form-header">
+              <img class="brand-logo field-logo" src="assets/massvis-logo.png" alt="MassVis">
+              <div><h2>Fält: planerad inleverans</h2><p>Transportörens registrering mot attesterad plan.</p></div>
+            </div>
+            <form id="fieldPlannedForm" class="mobile-form">
+              <div class="mode-summary">
+                <strong>Mot attesterad plan</strong>
+                <span>Övriga uppgifter hämtas automatiskt från planen.</span>
               </div>
-              <form id="needForm" class="form-grid">
-                <label>
-                  Projekt eller plats
-                  <input name="project" placeholder="Ex. Bullervall Storängen" required>
-                </label>
-                <label>
-                  Senast
-                  <input name="deadline" type="date" required>
-                </label>
-                <label>
-                  Material
-                  <select name="material" required></select>
-                </label>
-                <label>
-                  Minsta klassning
-                  <select name="requiredClass" required>
-                    <option>Mindre än ringa risk</option>
-                    <option>KM</option>
-                    <option>MKM</option>
-                    <option>Känd klassning</option>
-                    <option>Ren produkt</option>
-                  </select>
-                </label>
-                <label>
-                  Behov m3
-                  <input name="volume" type="number" min="0.1" step="0.1" required>
-                </label>
-                <label>
-                  Status
-                  <select name="status" required>
-                    <option>Planerat</option>
-                    <option>Reserverat</option>
-                    <option>Pågående</option>
-                    <option>Klart</option>
-                  </select>
-                </label>
-                <label class="wide">
-                  Användningskrav
-                  <textarea name="requirement" rows="3" placeholder="Ex. bullervall, fyllnad ovan grundvatten, kräver kompositprov"></textarea>
-                </label>
-                <button class="primary-button wide" type="submit">Spara behov</button>
-              </form>
-            </section>
-
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Massbalans</h2>
-              </div>
-              <div class="need-list" id="needList"></div>
-            </section>
-          </div>
+              <label>Planerad inleverans<select name="planId" required></select></label>
+              <div class="plan-preview" id="fieldPlanPreview"></div>
+              <label>Leveransdatum<input name="date" type="date" required></label>
+              <label>Mängd, ton<input name="quantity" type="number" min="0.1" step="0.1" inputmode="decimal" required></label>
+              <label>Volym m³ (valfritt)<input name="volumeM3" type="number" min="0" step="0.1" inputmode="decimal"></label>
+              <button class="primary-button field-submit" type="submit">Registrera inleverans</button>
+            </form>
+          </section>
         </section>
 
-        <section class="view" id="samples">
-          <div class="content-grid two">
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Koppla prov</h2>
-              </div>
-              <form id="sampleForm" class="form-grid">
-                <label>
-                  Provdatum
-                  <input name="date" type="date" required>
-                </label>
-                <label>
-                  Lagerpost eller lass
-                  <select name="targetKey" required></select>
-                </label>
-                <label>
-                  Provtyp
-                  <select name="type" required>
-                    <option>Enskilt lass</option>
-                    <option>Kompositprov</option>
-                    <option>Kontrollprov</option>
-                  </select>
-                </label>
-                <label>
-                  Klassning
-                  <select name="classification" required>
-                    <option>Inväntar analys</option>
-                    <option>KM</option>
-                    <option>MKM</option>
-                    <option>Mindre än ringa risk</option>
-                    <option>Förorenade massor</option>
-                    <option>Farligt avfall</option>
-                  </select>
-                </label>
-                <label>
-                  Analysrapport
-                  <input name="reportId" placeholder="Rapportnummer eller länk">
-                </label>
-                <label>
-                  Rekommenderad användning
-                  <input name="approvedUse" placeholder="Ex. återanvändning inom vägområde">
-                </label>
-                <label class="wide">
-                  Kommentar
-                  <textarea name="note" rows="3"></textarea>
-                </label>
-                <button class="primary-button wide" type="submit">Spara prov</button>
-              </form>
-            </section>
+        <section class="view" id="field-new">
+          <section class="panel mobile-form-card">
+            <div class="field-form-header">
+              <img class="brand-logo field-logo" src="assets/massvis-logo.png" alt="MassVis">
+              <div><h2>Fält: ny inleverans</h2><p>Ny leverans utan färdig plan.</p></div>
+            </div>
+            <form id="fieldNewForm" class="mobile-form">
+              <label>Leveransdatum<input name="date" type="date" required></label>
+              <label>Anläggning<select name="siteId" required></select></label>
+              <label>Status
+                <select name="legalStatus" required>
+                  <option value="waste">Avfall</option>
+                  <option value="byproduct">Biprodukt</option>
+                  <option value="product">Inköpt produkt</option>
+                </select>
+              </label>
+              <label class="field-waste-field">Lagringsändamål
+                <select name="storagePurpose" required>
+                  <option value="reuse">Återanvändning/återvinning</option>
+                  <option value="disposal">Deponi</option>
+                  <option value="product">Ska upphöra att vara avfall</option>
+                </select>
+              </label>
+              <label class="field-waste-field">Avfallskod<select name="wasteCode"></select></label>
+              <label>Material<select name="material" required></select></label>
+              <label>Mängd<input name="quantity" type="number" min="0.1" step="0.1" inputmode="decimal" required></label>
+              <label>Enhet<input name="unit" readonly></label>
+              <label>Volym m³ (valfritt)<input name="volumeM3" type="number" min="0" step="0.1" inputmode="decimal"></label>
+              <label>Ny hög<input name="pile" placeholder="Ange ny hög eller lagerplats" required></label>
+              <label class="field-origin-field">Ursprungsplats<input name="origin" placeholder="Adress, koordinat eller projekt" required></label>
+              <label class="field-responsible-field">Ansvarig hos avsändaren<input name="responsible" list="responsibleOptions" required></label>
+              <label>Transportör<input name="carrier" list="carrierOptions" required></label>
+              <label>Behörig mottagningsansvarig<select name="assignedAttestant" required></select></label>
+              <label class="field-waste-field auto-document-field" hidden>Transportdokumentnummer<input name="documentId"></label>
+              <label class="field-need-field">Öppet behov<select name="needId"></select></label>
+              <label class="field-byproduct-field">Biproduktbedömning<textarea name="holderAssessment" rows="3" placeholder="Avsikt, säkerställd användning och produktionsprocess"></textarea></label>
+              <label>Anteckning<textarea name="note" rows="3"></textarea></label>
+              <button class="primary-button field-submit" type="submit">Skicka för attest</button>
+            </form>
+          </section>
+        </section>
 
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Provjournal</h2>
-              </div>
-              <div class="list" id="sampleList"></div>
-            </section>
-          </div>
+        <section class="view" id="receipt-create">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Registrera mottagning</h2></div>
+            <div class="segmented-control" role="group" aria-label="Typ av mottagning">
+              <button class="segment-button active" data-receipt-mode="new" type="button">Ny mottagning</button>
+              <button class="segment-button" data-receipt-mode="planned" type="button">Planerad inleverans</button>
+            </div>
+            <form id="plannedReceiptForm" class="form-grid compact-form receipt-mode-panel" hidden>
+              <label class="wide">Planerad inleverans<select name="planId" required></select></label>
+              <label>Datum<input name="date" type="date" required></label>
+              <label>Mängd<input name="quantity" type="number" min="0.1" step="0.1" required></label>
+              <label>Volym m³ (valfritt)<input name="volumeM3" type="number" min="0" step="0.1"></label>
+              <button class="primary-button wide" type="submit">Registrera planerad inleverans</button>
+            </form>
+            <div class="quick-actions receipt-mode-panel">
+              <button class="chip-button" data-preset="waste" type="button">Avfall</button>
+              <button class="chip-button" data-preset="byproduct" type="button">Biprodukt</button>
+              <button class="chip-button" data-preset="product" type="button">Inköpt produkt</button>
+            </div>
+            <form id="receiptForm" class="form-grid receipt-mode-panel">
+              <label>Datum<input name="date" type="date" required></label>
+              <label>Anläggning<select name="siteId" required></select></label>
+              <label>Status vid mottagning
+                <select name="legalStatus" required>
+                  <option value="waste">Avfall</option>
+                  <option value="byproduct">Biprodukt</option>
+                  <option value="product">Inköpt produkt</option>
+                </select>
+              </label>
+              <label class="waste-field">Avfallskod<select name="wasteCode"></select></label>
+              <label>Material<select name="material" required></select></label>
+              <label>Hög eller lagerplats<input name="pile" list="pileOptions" placeholder="Välj befintlig eller skriv ny hög" required></label>
+              <label>Mängd<input name="quantity" type="number" min="0.1" step="0.1" required></label>
+              <label>Enhet<input name="unit" readonly></label>
+              <label>Volym m³ (valfritt)<input name="volumeM3" type="number" min="0" step="0.1"></label>
+              <label class="waste-field">Lagringsändamål
+                <select name="storagePurpose">
+                  <option value="reuse">Återanvändning/återvinning</option>
+                  <option value="disposal">Deponi</option>
+                  <option value="product">Ska upphöra att vara avfall</option>
+                </select>
+              </label>
+              <label class="receipt-origin-field">Ursprungsplats<input name="origin" placeholder="Adress, koordinat eller projekt" required></label>
+              <label class="receipt-responsible-field">Ansvarig hos avsändaren<input name="responsible" list="responsibleOptions" required></label>
+              <label>Transportör<input name="carrier" list="carrierOptions" required></label>
+              <label>Behörig mottagningsansvarig<select name="assignedAttestant" required></select></label>
+              <label class="waste-field">Transportdokument<input name="documentId"></label>
+              <label class="receipt-need-field">Öppet behov<select name="needId"><option value="">Inget kopplat behov</option></select></label>
+              <fieldset class="wide byproduct-fields">
+                <legend>Underlag för biproduktbedömning</legend>
+                <label class="check-row"><input name="continuedUse" type="checkbox">Fortsatt användning är säkerställd</label>
+                <label class="check-row"><input name="directUse" type="checkbox">Kan användas direkt eller efter normal industriell praxis</label>
+                <label class="check-row"><input name="integratedProduction" type="checkbox">Har uppstått som en integrerad del av produktionsprocessen</label>
+                <label class="check-row"><input name="lawfulSafeUse" type="checkbox">Avsedd användning är laglig och miljö- och hälsomässigt godtagbar</label>
+                <label class="wide">Avfallsinnehavarens avsikt och bedömning<textarea name="holderAssessment" rows="3"></textarea></label>
+              </fieldset>
+              <label class="wide">Anteckning<textarea name="note" rows="3"></textarea></label>
+              <button class="primary-button wide" type="submit">Spara för attest</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="sample-register">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Registrera prov</h2></div>
+            <form id="sampleForm" class="form-grid">
+              <label>Datum<input name="date" type="date" required></label>
+              <label>Planerad hög eller befintlig hög<select name="targetKey" required></select></label>
+              <label>Provtyp<select name="type"><option>Prov på hög</option><option>Prov på ursprungsplats</option><option>Representativt tidigare prov</option><option>Riskbedömning av ursprung</option></select></label>
+              <label>Riktvärde<select name="classification"><option>MRR</option><option>KM</option><option>MKM</option><option>Överskrider MKM</option><option>Farligt avfall</option></select></label>
+              <label>Provtagningsresultat/PDF<input name="reportFile" type="file" required></label>
+              <label>Godkänd användning<input name="approvedUse"></label>
+              <label class="wide">Kompletterande provtagning eller ämnen<textarea name="extraRequirements" rows="3" placeholder="Exempelvis PFAS, PAH eller platsspecifika krav"></textarea></label>
+              <label class="wide check-row"><input name="requiresAdditionalSampling" type="checkbox">Kräv ytterligare kompletterande provtagning efter detta resultat</label>
+              <button class="primary-button wide" type="submit">Spara prov</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="sample-requirement">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Kompletterande provkrav</h2></div>
+            <form id="additionalSamplingForm" class="form-grid">
+              <label class="wide">Planerad hög eller befintlig hög<select name="targetKey" required></select></label>
+              <label class="wide">Nytt provkrav<textarea name="requirement" rows="3" required placeholder="Ex. platsspecifikt krav inför en viss återanvändning"></textarea></label>
+              <button class="primary-button wide" type="submit">Lägg till som åtgärd</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="stock-list">
+          <section class="panel">
+            <div class="panel-heading"><h2>Lageröversikt</h2><select id="inventorySiteFilter"></select></div>
+            <div class="filter-row">
+              <select id="inventoryTypeFilter">
+                <option value="all">Avfall och produkter</option>
+                <option value="waste">Endast avfall</option>
+                <option value="product">Endast produkter och biprodukter</option>
+              </select>
+              <select id="inventoryGroupFilter">
+                <option value="pile">Visa per hög</option>
+                <option value="code">Sammanställ per avfallskod/produkt</option>
+              </select>
+            </div>
+            <div class="stock-list" id="stockList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="pile-merge">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Slå samman högar</h2></div>
+            <form id="mergePileForm" class="form-grid">
+              <label>Hög som flyttas<select name="sourceKey" required></select></label>
+              <label>Målhög<select name="targetKey" required></select></label>
+              <label class="wide">Motivering<textarea name="reason" rows="3" required placeholder="Beskriv varför provresultat och materialklassning tillåter sammanslagning"></textarea></label>
+              <button class="primary-button wide" type="submit">Slå samman högar</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="withdraw-create">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Registrera uttag</h2></div>
+            <form id="withdrawForm" class="form-grid">
+              <label>Datum<input name="date" type="date" required></label>
+              <label>Lagerpost<select name="stockKey" required></select></label>
+              <label>Mängd<input name="quantity" type="number" min="0.1" step="0.1" required></label>
+              <label>Användning<input name="use" required></label>
+              <label class="wide">Mottagare eller projekt<input name="recipient" required></label>
+              <button class="primary-button wide" type="submit">Spara uttag</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="field-withdraw">
+          <section class="panel mobile-form-card">
+            <div class="field-form-header">
+              <img class="brand-logo field-logo" src="assets/massvis-logo.png" alt="MassVis">
+              <div><h2>Fält: uttag</h2><p>Registrera material som lämnar anläggningen.</p></div>
+            </div>
+            <form id="fieldWithdrawForm" class="mobile-form">
+              <label>Datum<input name="date" type="date" required></label>
+              <label>Lagerpost<select name="stockKey" required></select></label>
+              <label>Mängd<input name="quantity" type="number" min="0.1" step="0.1" inputmode="decimal" required></label>
+              <label>Användning<input name="use" required></label>
+              <label>Mottagare eller projekt<input name="recipient" required></label>
+              <button class="primary-button field-submit" type="submit">Registrera uttag</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="treatment-create">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Behandla avfall till produkt</h2></div>
+            <form id="treatmentForm" class="form-grid">
+              <label>Lagerpost<select name="stockKey" required></select></label>
+              <label>Behandling<input name="process" value="Siktning" required></label>
+              <label>Behandlad mängd<input name="quantity" type="number" min="0.1" step="0.1" required></label>
+              <label>Produktlager<input name="productPile" placeholder="Lämna tomt för automatiskt namn"></label>
+              <label>Behov eller lager<select name="needId"></select></label>
+              <label class="wide">Beslutsunderlag<textarea name="note" rows="3" required></textarea></label>
+              <button class="primary-button wide" type="submit">Attestera som produkt</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="needs-list">
+          <section class="panel">
+            <div class="panel-heading"><h2>Behov och massbalans</h2></div>
+            <div class="need-list" id="needList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="need-create">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Skapa behov</h2></div>
+            <form id="needForm" class="form-grid">
+              <label>Projekt eller plats<input name="project" required></label>
+              <label>Utförande senast<input name="deadline" type="date" required></label>
+              <label>Material<select name="material" required></select></label>
+              <label>Riktvärde<select name="requiredClass" required><option>MRR</option><option>KM</option><option>MKM</option></select></label>
+              <label>Behov<input name="quantity" type="number" min="0.1" step="0.1" required></label>
+              <label>Enhet<input name="unit" readonly></label>
+              <label>Diarienummer för marklov<input name="caseNumber" placeholder="Valfritt"></label>
+              <label>Bilagor<input name="attachments" type="file" multiple></label>
+              <label class="wide">Kompletterande provkrav<textarea name="samplingOther" rows="3" placeholder="Ex. PFAS, klorid eller platsspecifika krav"></textarea></label>
+              <label class="wide">Användningskrav<textarea name="requirement" rows="3"></textarea></label>
+              <button class="primary-button wide" type="submit">Spara behov</button>
+            </form>
+          </section>
+        </section>
+
+        <section class="view" id="reports">
+          <section class="panel">
+            <div class="panel-heading"><h2>Inleveransrapport</h2></div>
+            <form id="reportForm" class="form-grid">
+              <label>Från<input name="dateFrom" type="date" required></label>
+              <label>Till<input name="dateTo" type="date" required></label>
+              <label>Anläggning<select name="siteId"></select></label>
+              <label>Status<select name="legalStatus"><option value="all">Alla</option><option value="waste">Avfall</option><option value="byproduct">Biprodukt</option><option value="product">Produkt</option></select></label>
+              <label>Avfallskod<select name="wasteCode"><option value="all">Alla koder</option></select></label>
+              <label>Material<select name="material"><option value="all">Alla material</option></select></label>
+              <button class="primary-button wide" type="submit">Skapa sammanställning</button>
+            </form>
+            <div id="reportSummary" class="report-summary"></div>
+            <div class="table-wrap"><table><thead><tr><th>Datum</th><th>Anläggning</th><th>Status</th><th>Kod/produkt</th><th>Material</th><th>Mängd</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+          </section>
         </section>
 
         <section class="view" id="permits">
-          <div class="content-grid two">
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Anläggningar och tillåtna koder</h2>
-              </div>
-              <div class="permit-list" id="permitList"></div>
-            </section>
+          <section class="panel">
+            <div class="panel-heading"><h2>Anläggningar och årstak</h2></div>
+            <div class="permit-list" id="permitList"></div>
+          </section>
+        </section>
 
-            <section class="panel">
-              <div class="panel-heading">
-                <h2>Materialkatalog</h2>
-              </div>
-              <div class="catalog-list" id="catalogList"></div>
-            </section>
-          </div>
+        <section class="view" id="catalog">
+          <section class="panel">
+            <div class="panel-heading"><h2>Material och enheter</h2></div>
+            <div class="catalog-list" id="catalogList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="users-admin">
+          <section class="panel form-panel">
+            <div class="panel-heading"><h2>Användare</h2></div>
+            <form id="userAdminForm" class="form-grid">
+              <label>E-post<input name="email" type="email" autocomplete="off" required></label>
+              <label>Namn<input name="name" autocomplete="off" required></label>
+              <label>Roll
+                <select name="role" required>
+                  <option value="transportor">Transportör</option>
+                  <option value="lasbehorig">Läsbehörig</option>
+                  <option value="anlaggningsansvarig">Anläggningsansvarig</option>
+                </select>
+              </label>
+              <label>Tillfälligt lösenord<input name="temporaryPassword" type="password" autocomplete="new-password" minlength="5" required></label>
+              <button class="primary-button wide" type="submit">Skapa användare</button>
+            </form>
+            <p class="form-status" id="userAdminStatus"></p>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h2>Inlagda användare</h2>
+              <button class="ghost-button" id="userAdminRefresh" type="button">Uppdatera</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Namn</th><th>E-post</th><th>Roll</th><th>Särskild behörighet</th><th>Åtgärd</th></tr>
+                </thead>
+                <tbody id="userAdminRows"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><h2>Särskilda mottagningsbehörigheter</h2></div>
+            <div class="permission-overview" id="userPermissionList"></div>
+          </section>
         </section>
       </main>
     </div>
 
-    <template id="emptyTemplate">
-      <div class="empty-state">Inga poster att visa.</div>
-    </template>
-
+    <dialog id="attestDialog">
+      <form id="attestForm" class="mobile-form dialog-form">
+        <h2>Attestera inleverans</h2>
+        <input name="receiptId" type="hidden">
+        <div id="attestReceiptSummary" class="mode-summary"></div>
+        <fieldset class="sampling-attest-fields">
+          <legend>Obligatoriskt beslut om provtagning</legend>
+          <label>Riktvärde eller beslut
+            <select name="samplingLevel">
+              <option value="">Välj</option><option>MRR</option><option>KM</option><option>MKM</option>
+              <option value="representative">Tidigare representativt prov</option>
+              <option value="none">Provtagning ej nödvändig</option>
+            </select>
+          </label>
+          <label>Annat kompletterande provkrav<input name="samplingOther" placeholder="Kan kombineras med valt krav"></label>
+          <label class="no-sampling-reason">Motivering när provtagning ej är nödvändig<textarea name="samplingReason" rows="3"></textarea></label>
+        </fieldset>
+        <label>Attestkommentar<textarea name="attestNote" rows="2"></textarea></label>
+        <div class="dialog-actions"><button class="ghost-button" type="button" data-close-dialog>Avbryt</button><button class="primary-button" type="submit">Godkänn</button></div>
+      </form>
+    </dialog>
+    <dialog id="editDialog">
+      <form id="editForm" class="mobile-form dialog-form">
+        <h2>Rätta registrerad uppgift</h2>
+        <input name="collection" type="hidden"><input name="recordId" type="hidden">
+        <textarea name="recordJson" hidden></textarea>
+        <div id="editFields" class="form-grid"></div>
+        <label>Obligatorisk rättelsemotivering<textarea name="reason" rows="3" required></textarea></label>
+        <div class="dialog-actions"><button class="ghost-button" type="button" data-close-dialog>Avbryt</button><button class="primary-button" type="submit">Spara rättelse</button></div>
+      </form>
+    </dialog>
+    <dialog id="eventDetailDialog">
+      <div class="mobile-form dialog-form">
+        <h2>Händelsedetaljer</h2>
+        <div id="eventDetailContent" class="event-detail"></div>
+        <div class="dialog-actions"><button class="ghost-button" type="button" data-close-dialog>Stäng</button><button class="primary-button" id="eventDetailEdit" type="button" hidden>Rätta posten</button></div>
+      </div>
+    </dialog>
+    <dialog id="stockMeasureDialog">
+      <form id="stockMeasureForm" class="mobile-form dialog-form">
+        <h2>Uppdatera mängd enligt inmätning</h2>
+        <input name="stockKey" type="hidden">
+        <div id="stockMeasureSummary" class="mode-summary"></div>
+        <label>Inmätt mängd<input name="quantity" type="number" min="0" step="0.1" required></label>
+        <label>Datum<input name="date" type="date" required></label>
+        <label class="wide">Motivering och metod<textarea name="reason" rows="3" required placeholder="Ex. inmätning med drönare, volymberäkning eller kontrollvägning"></textarea></label>
+        <div class="dialog-actions"><button class="ghost-button" type="button" data-close-dialog>Avbryt</button><button class="primary-button" type="submit">Spara justering</button></div>
+      </form>
+    </dialog>
+    <datalist id="pileOptions"></datalist>
+    <datalist id="responsibleOptions"></datalist>
+    <datalist id="carrierOptions"></datalist>
+    <template id="emptyTemplate"><div class="empty-state">Inga poster att visa.</div></template>
+    <script src="app-config.js"></script>
+    <script src="auth-service.js"></script>
+    <script src="data-service.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
