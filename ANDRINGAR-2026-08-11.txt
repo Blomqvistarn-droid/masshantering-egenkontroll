@@ -1,0 +1,33 @@
+Ändringar 2026-08-11
+
+Publicering och versionshantering
+- Skapade ett privat GitHub-repo: https://github.com/Blomqvistarn-droid/masshantering-egenkontroll
+- Pushade projektets aktuella filer och konfiguration till grenen main.
+- Uppdaterade appens publika Supabase-konfiguration till det nya Supabase-projektet.
+- Skapade en ny Vercel Production-deploy och kopplade den till:
+  https://masshantering-egenkontroll.vercel.app
+
+Supabase
+- Bekräftade att det tidigare Supabase-projektet inte längre fanns; dess domän saknade DNS-post.
+- Kopplade appen till det nya Supabase-projektet.
+- Verifierade att app_state-tabellen går att nå från den nya konfigurationen.
+- Vercel-miljövariabler ska innehålla SUPABASE_URL, SUPABASE_ANON_KEY
+  (Supabase Publishable key) och SUPABASE_SERVICE_ROLE_KEY
+  (Supabase Service API key, Legacy). Hemliga nycklar har inte sparats i Git.
+
+Säkerhetsrättelse
+- Rättade supabase/auth-and-rls.sql så att Row Level Security aktiveras även
+  för public.app_state.
+- Rättelsen är pushad till GitHub i commit eed2613.
+
+Kvar att göra manuellt i det redan skapade Supabase-projektet
+- Kör följande i Supabase SQL Editor innan riktig data börjar användas:
+
+  alter table public.app_state enable row level security;
+
+- Kontrollera att första användaren finns i Authentication > Users och har en
+  post i public.user_profiles med rollen anlaggningsansvarig.
+
+Notering
+- Dagens Supabase-lager är avsett för pilot/delad prototypdata. Hela appens
+  tillstånd sparas i en JSON-post i app_state, inte som normaliserade tabeller.
